@@ -3,7 +3,7 @@
 [![pub package](https://img.shields.io/pub/v/flutter_agentic_tools.svg)](https://pub.dev/packages/flutter_agentic_tools)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Ready-made, safety-guarded tools your AI agent can call.** Clipboard access, sandboxed file storage, host-restricted HTTP, and system info — all as [flutter_agentic](https://pub.dev/packages/flutter_agentic) `GenesisTool`s that plug straight into any agent.
+**Ready-made, safety-guarded tools your AI agent can call.** Clipboard access, sandboxed file storage, host-restricted HTTP, and system info — all as [flutter_agentic](https://pub.dev/packages/flutter_agentic) `AgenticTool`s that plug straight into any agent.
 
 👉 **[View on pub.dev](https://pub.dev/packages/flutter_agentic_tools)** · [API docs](https://pub.dev/documentation/flutter_agentic_tools/latest/) · [GitHub](https://github.com/Devanshv17/flutter_agentic_tools)
 
@@ -27,7 +27,7 @@ import 'package:path_provider/path_provider.dart';
 
 final docsDir = await getApplicationDocumentsDirectory();
 
-final agent = GenesisAgent(
+final agent = AgenticAgent(
   provider: GeminiProvider(apiKey: 'YOUR_KEY'),
   tools: [
     ...ClipboardTools.all,                                  // read/write clipboard

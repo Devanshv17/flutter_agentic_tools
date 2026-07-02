@@ -1,12 +1,12 @@
 /// flutter_agentic_tools — ready-made device tools for Flutter AI agents.
 ///
 /// Clipboard, sandboxed file access, guarded HTTP, and system info tools
-/// that plug straight into a `GenesisAgent` from flutter_agentic.
+/// that plug straight into a `AgenticAgent` from flutter_agentic.
 ///
 /// ```dart
 /// import 'package:flutter_agentic_tools/flutter_agentic_tools.dart';
 ///
-/// final agent = GenesisAgent(
+/// final agent = AgenticAgent(
 ///   provider: provider,
 ///   tools: [
 ///     ...ClipboardTools.all,

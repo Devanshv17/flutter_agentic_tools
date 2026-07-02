@@ -8,7 +8,7 @@ class SystemTools {
   SystemTools._();
 
   /// Describes the device/platform the app is running on.
-  static final GenesisTool info = GenesisTool.define(
+  static final AgenticTool info = AgenticTool.define(
     name: 'system_info',
     description:
         'Returns the platform (android/ios/macos/…), OS version, locale, and '
@@ -30,5 +30,5 @@ class SystemTools {
     },
   );
 
-  static List<GenesisTool> get all => [info];
+  static List<AgenticTool> get all => [info];
 }

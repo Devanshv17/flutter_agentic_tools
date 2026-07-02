@@ -8,7 +8,7 @@ import 'package:flutter_agentic/flutter_agentic.dart';
 ///
 /// ```dart
 /// final dir = await getApplicationDocumentsDirectory();
-/// final agent = GenesisAgent(
+/// final agent = AgenticAgent(
 ///   provider: provider,
 ///   tools: FileTools(dir.path).all,
 /// );
@@ -85,7 +85,7 @@ class FileTools {
     return path.startsWith(rootWithSep);
   }
 
-  GenesisTool get write => GenesisTool.define(
+  AgenticTool get write => AgenticTool.define(
     name: 'file_write',
     description:
         'Saves text to a file (relative path inside the app\'s data '
@@ -125,7 +125,7 @@ class FileTools {
     },
   );
 
-  GenesisTool get read => GenesisTool.define(
+  AgenticTool get read => AgenticTool.define(
     name: 'file_read',
     description:
         'Reads a text file previously saved in the app\'s data folder.',
@@ -151,7 +151,7 @@ class FileTools {
     },
   );
 
-  GenesisTool get list => GenesisTool.define(
+  AgenticTool get list => AgenticTool.define(
     name: 'file_list',
     description:
         'Lists files and folders in the app\'s data folder (or a '
@@ -188,7 +188,7 @@ class FileTools {
     },
   );
 
-  GenesisTool get delete => GenesisTool.define(
+  AgenticTool get delete => AgenticTool.define(
     name: 'file_delete',
     description:
         'Deletes a file from the app\'s data folder. Only call this when '
@@ -213,5 +213,5 @@ class FileTools {
     },
   );
 
-  List<GenesisTool> get all => [write, read, list, delete];
+  List<AgenticTool> get all => [write, read, list, delete];
 }

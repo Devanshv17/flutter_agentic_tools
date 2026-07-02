@@ -6,7 +6,7 @@ class ClipboardTools {
   ClipboardTools._();
 
   /// Reads the current text on the clipboard.
-  static final GenesisTool read = GenesisTool.define(
+  static final AgenticTool read = AgenticTool.define(
     name: 'clipboard_read',
     description:
         'Reads the current text content of the device clipboard. Call this '
@@ -19,7 +19,7 @@ class ClipboardTools {
   );
 
   /// Writes text to the clipboard.
-  static final GenesisTool write = GenesisTool.define(
+  static final AgenticTool write = AgenticTool.define(
     name: 'clipboard_write',
     description:
         'Copies text to the device clipboard so the user can paste it '
@@ -37,5 +37,5 @@ class ClipboardTools {
     },
   );
 
-  static List<GenesisTool> get all => [read, write];
+  static List<AgenticTool> get all => [read, write];
 }

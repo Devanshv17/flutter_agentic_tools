@@ -75,7 +75,7 @@ class HttpTools {
     };
   }
 
-  GenesisTool get get => GenesisTool.define(
+  AgenticTool get get => AgenticTool.define(
     name: 'http_get',
     description:
         'Performs an HTTP GET request and returns the response body. '
@@ -98,7 +98,7 @@ class HttpTools {
     },
   );
 
-  GenesisTool get postJson => GenesisTool.define(
+  AgenticTool get postJson => AgenticTool.define(
     name: 'http_post_json',
     description:
         'Performs an HTTP POST with a JSON body and returns the response. '
@@ -138,5 +138,5 @@ class HttpTools {
     },
   );
 
-  List<GenesisTool> get all => [get, postJson];
+  List<AgenticTool> get all => [get, postJson];
 }

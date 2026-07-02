@@ -8,7 +8,7 @@ Future<void> main() async {
   //   final docsDir = await getApplicationDocumentsDirectory();
   const sandboxPath = '/tmp/agent_files';
 
-  final agent = GenesisAgent(
+  final agent = AgenticAgent(
     provider: GeminiProvider(apiKey: 'YOUR_GEMINI_API_KEY'),
     systemPrompt: 'You are a helpful assistant with device access.',
     tools: [
