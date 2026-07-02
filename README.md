@@ -5,6 +5,8 @@
 
 **Ready-made, safety-guarded tools your AI agent can call.** Clipboard access, sandboxed file storage, host-restricted HTTP, and system info — all as [flutter_agentic](https://pub.dev/packages/flutter_agentic) `GenesisTool`s that plug straight into any agent.
 
+👉 **[View on pub.dev](https://pub.dev/packages/flutter_agentic_tools)** · [API docs](https://pub.dev/documentation/flutter_agentic_tools/latest/) · [GitHub](https://github.com/Devanshv17/flutter_agentic_tools)
+
 Part of the **flutter_agentic** family: [flutter_agentic](https://pub.dev/packages/flutter_agentic) (core SDK) · [flutter_agentic_graph](https://pub.dev/packages/flutter_agentic_graph) · [flutter_agentic_ui](https://pub.dev/packages/flutter_agentic_ui) · [flutter_agentic_memory](https://pub.dev/packages/flutter_agentic_memory)
 
 ---
@@ -13,7 +15,7 @@ Part of the **flutter_agentic** family: [flutter_agentic](https://pub.dev/packag
 
 ```yaml
 dependencies:
-  flutter_agentic_tools: ^0.1.0
+  flutter_agentic_tools: ^0.1.1
 ```
 
 ## Quick start
