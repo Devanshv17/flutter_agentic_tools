@@ -1,6 +1,6 @@
 name: flutter_agentic_tools
 description: Ready-made device tools for Flutter AI agents — clipboard, sandboxed files, HTTP, and system info tools that plug straight into flutter_agentic.
-version: 0.1.1
+version: 0.2.0
 homepage: https://github.com/Devanshv17/flutter_agentic_tools
 repository: https://github.com/Devanshv17/flutter_agentic_tools
 issue_tracker: https://github.com/Devanshv17/flutter_agentic_tools/issues
