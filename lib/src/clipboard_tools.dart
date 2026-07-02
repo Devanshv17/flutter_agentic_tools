@@ -26,7 +26,9 @@ class ClipboardTools {
         'elsewhere. Call this when the user asks to copy something.',
     params: {
       'text': ToolParam.string(
-          description: 'The text to place on the clipboard', required: true),
+        description: 'The text to place on the clipboard',
+        required: true,
+      ),
     },
     execute: (args) async {
       final text = args['text'] as String? ?? '';

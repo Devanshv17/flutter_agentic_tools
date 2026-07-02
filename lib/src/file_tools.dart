@@ -38,13 +38,16 @@ class FileTools {
     if (relativePath.trim().isEmpty) {
       throw const FileSystemException('Path must not be empty');
     }
-    final resolved = File('$baseDir/$relativePath').absolute.uri
-        .normalizePath()
-        .toFilePath();
+    final resolved =
+        File(
+          '$baseDir/$relativePath',
+        ).absolute.uri.normalizePath().toFilePath();
     final root = Directory(baseDir).absolute.uri.normalizePath().toFilePath();
     if (!_isWithin(root, resolved)) {
       throw FileSystemException(
-          'Path escapes the sandbox: $relativePath', relativePath);
+        'Path escapes the sandbox: $relativePath',
+        relativePath,
+      );
     }
     // Canonical (symlink-following) check on the deepest EXISTING part of
     // the path — catches both symlinked files and symlinked parent folders.
@@ -58,13 +61,16 @@ class FileTools {
     final canonicalRoot = await Directory(baseDir).resolveSymbolicLinks();
     final probeType = await FileSystemEntity.type(probe);
     if (probeType != FileSystemEntityType.notFound) {
-      final canonical = await (probeType == FileSystemEntityType.directory
-              ? Directory(probe)
-              : File(probe))
-          .resolveSymbolicLinks();
+      final canonical =
+          await (probeType == FileSystemEntityType.directory
+                  ? Directory(probe)
+                  : File(probe))
+              .resolveSymbolicLinks();
       if (!_isWithin(canonicalRoot, canonical)) {
         throw FileSystemException(
-            'Path escapes the sandbox (symlink): $relativePath', relativePath);
+          'Path escapes the sandbox (symlink): $relativePath',
+          relativePath,
+        );
       }
     }
     return resolved;
@@ -72,127 +78,140 @@ class FileTools {
 
   static bool _isWithin(String root, String path) {
     if (path == root) return true;
-    final rootWithSep = root.endsWith(Platform.pathSeparator)
-        ? root
-        : '$root${Platform.pathSeparator}';
+    final rootWithSep =
+        root.endsWith(Platform.pathSeparator)
+            ? root
+            : '$root${Platform.pathSeparator}';
     return path.startsWith(rootWithSep);
   }
 
   GenesisTool get write => GenesisTool.define(
-        name: 'file_write',
-        description:
-            'Saves text to a file (relative path inside the app\'s data '
-            'folder). Creates parent folders automatically. Call this when '
-            'the user asks to save, export, or remember something as a file.',
-        params: {
-          'path': ToolParam.string(
-              description: 'Relative file path, e.g. "notes/todo.txt"',
-              required: true),
-          'content':
-              ToolParam.string(description: 'Text to write', required: true),
-          'append': ToolParam.boolean(
-              description: 'Append instead of overwrite (default false)'),
-        },
-        execute: (args) async {
-          final content = args['content'] as String? ?? '';
-          if (content.length > maxWriteChars) {
-            return {'error': 'Content exceeds $maxWriteChars characters.'};
-          }
-          try {
-            final file = File(await _resolve(args['path'] as String));
-            await file.parent.create(recursive: true);
-            if (args['append'] == true) {
-              await file.writeAsString(content, mode: FileMode.append);
-            } else {
-              await file.writeAsString(content);
-            }
-            return {'status': 'written', 'path': args['path'], 'bytes': content.length};
-          } on FileSystemException catch (e) {
-            return {'error': e.message};
-          }
-        },
-      );
+    name: 'file_write',
+    description:
+        'Saves text to a file (relative path inside the app\'s data '
+        'folder). Creates parent folders automatically. Call this when '
+        'the user asks to save, export, or remember something as a file.',
+    params: {
+      'path': ToolParam.string(
+        description: 'Relative file path, e.g. "notes/todo.txt"',
+        required: true,
+      ),
+      'content': ToolParam.string(description: 'Text to write', required: true),
+      'append': ToolParam.boolean(
+        description: 'Append instead of overwrite (default false)',
+      ),
+    },
+    execute: (args) async {
+      final content = args['content'] as String? ?? '';
+      if (content.length > maxWriteChars) {
+        return {'error': 'Content exceeds $maxWriteChars characters.'};
+      }
+      try {
+        final file = File(await _resolve(args['path'] as String));
+        await file.parent.create(recursive: true);
+        if (args['append'] == true) {
+          await file.writeAsString(content, mode: FileMode.append);
+        } else {
+          await file.writeAsString(content);
+        }
+        return {
+          'status': 'written',
+          'path': args['path'],
+          'bytes': content.length,
+        };
+      } on FileSystemException catch (e) {
+        return {'error': e.message};
+      }
+    },
+  );
 
   GenesisTool get read => GenesisTool.define(
-        name: 'file_read',
-        description:
-            'Reads a text file previously saved in the app\'s data folder.',
-        params: {
-          'path': ToolParam.string(
-              description: 'Relative file path, e.g. "notes/todo.txt"',
-              required: true),
-        },
-        execute: (args) async {
-          try {
-            final file = File(await _resolve(args['path'] as String));
-            if (!await file.exists()) {
-              return {'error': 'File not found: ${args['path']}'};
-            }
-            if (await file.length() > maxReadBytes) {
-              return {'error': 'File larger than $maxReadBytes bytes.'};
-            }
-            return {'content': await file.readAsString()};
-          } on FileSystemException catch (e) {
-            return {'error': e.message};
-          }
-        },
-      );
+    name: 'file_read',
+    description:
+        'Reads a text file previously saved in the app\'s data folder.',
+    params: {
+      'path': ToolParam.string(
+        description: 'Relative file path, e.g. "notes/todo.txt"',
+        required: true,
+      ),
+    },
+    execute: (args) async {
+      try {
+        final file = File(await _resolve(args['path'] as String));
+        if (!await file.exists()) {
+          return {'error': 'File not found: ${args['path']}'};
+        }
+        if (await file.length() > maxReadBytes) {
+          return {'error': 'File larger than $maxReadBytes bytes.'};
+        }
+        return {'content': await file.readAsString()};
+      } on FileSystemException catch (e) {
+        return {'error': e.message};
+      }
+    },
+  );
 
   GenesisTool get list => GenesisTool.define(
-        name: 'file_list',
-        description:
-            'Lists files and folders in the app\'s data folder (or a '
-            'subfolder). Use this to discover what files exist.',
-        params: {
-          'path': ToolParam.string(
-              description: 'Relative folder path; empty for the root'),
-        },
-        execute: (args) async {
-          try {
-            final rel = (args['path'] as String?) ?? '';
-            final dir =
-                Directory(rel.trim().isEmpty ? baseDir : await _resolve(rel));
-            if (!await dir.exists()) {
-              return {'error': 'Folder not found: $rel'};
-            }
-            final entries = <Map<String, dynamic>>[];
-            await for (final entity in dir.list()) {
-              final name = entity.uri.pathSegments
-                  .lastWhere((s) => s.isNotEmpty, orElse: () => '');
-              entries.add({
-                'name': name,
-                'type': entity is Directory ? 'folder' : 'file',
-              });
-            }
-            return {'entries': entries, 'count': entries.length};
-          } on FileSystemException catch (e) {
-            return {'error': e.message};
-          }
-        },
-      );
+    name: 'file_list',
+    description:
+        'Lists files and folders in the app\'s data folder (or a '
+        'subfolder). Use this to discover what files exist.',
+    params: {
+      'path': ToolParam.string(
+        description: 'Relative folder path; empty for the root',
+      ),
+    },
+    execute: (args) async {
+      try {
+        final rel = (args['path'] as String?) ?? '';
+        final dir = Directory(
+          rel.trim().isEmpty ? baseDir : await _resolve(rel),
+        );
+        if (!await dir.exists()) {
+          return {'error': 'Folder not found: $rel'};
+        }
+        final entries = <Map<String, dynamic>>[];
+        await for (final entity in dir.list()) {
+          final name = entity.uri.pathSegments.lastWhere(
+            (s) => s.isNotEmpty,
+            orElse: () => '',
+          );
+          entries.add({
+            'name': name,
+            'type': entity is Directory ? 'folder' : 'file',
+          });
+        }
+        return {'entries': entries, 'count': entries.length};
+      } on FileSystemException catch (e) {
+        return {'error': e.message};
+      }
+    },
+  );
 
   GenesisTool get delete => GenesisTool.define(
-        name: 'file_delete',
-        description:
-            'Deletes a file from the app\'s data folder. Only call this when '
-            'the user explicitly asks to delete a file.',
-        params: {
-          'path': ToolParam.string(
-              description: 'Relative file path to delete', required: true),
-        },
-        execute: (args) async {
-          try {
-            final file = File(await _resolve(args['path'] as String));
-            if (!await file.exists()) {
-              return {'error': 'File not found: ${args['path']}'};
-            }
-            await file.delete();
-            return {'status': 'deleted', 'path': args['path']};
-          } on FileSystemException catch (e) {
-            return {'error': e.message};
-          }
-        },
-      );
+    name: 'file_delete',
+    description:
+        'Deletes a file from the app\'s data folder. Only call this when '
+        'the user explicitly asks to delete a file.',
+    params: {
+      'path': ToolParam.string(
+        description: 'Relative file path to delete',
+        required: true,
+      ),
+    },
+    execute: (args) async {
+      try {
+        final file = File(await _resolve(args['path'] as String));
+        if (!await file.exists()) {
+          return {'error': 'File not found: ${args['path']}'};
+        }
+        await file.delete();
+        return {'status': 'deleted', 'path': args['path']};
+      } on FileSystemException catch (e) {
+        return {'error': e.message};
+      }
+    },
+  );
 
   List<GenesisTool> get all => [write, read, list, delete];
 }

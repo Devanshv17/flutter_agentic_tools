@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1] — 2026-07-02
+
+- Security hardening (FileTools): symlinks inside the sandbox pointing outside are now detected and blocked — the canonical path of the deepest existing ancestor is verified, covering both symlinked files and symlinked parent folders.
+- Security hardening (HttpTools): the host allow-list is now enforced on **every redirect hop** (an allowed host can no longer 302 the agent to a disallowed one); redirect chains are capped at 5.
+- Formatted with `dart format` for full pub.dev static-analysis score.
+
 ## [0.1.0] — 2026-07-02
 
 Initial release.

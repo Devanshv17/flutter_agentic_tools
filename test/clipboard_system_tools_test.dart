@@ -12,16 +12,16 @@ void main() {
       clipboardText = null;
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'Clipboard.setData') {
-          clipboardText = (call.arguments as Map)['text'] as String?;
-          return null;
-        }
-        if (call.method == 'Clipboard.getData') {
-          // The real platform returns null when the clipboard is empty.
-          return clipboardText == null ? null : {'text': clipboardText};
-        }
-        return null;
-      });
+            if (call.method == 'Clipboard.setData') {
+              clipboardText = (call.arguments as Map)['text'] as String?;
+              return null;
+            }
+            if (call.method == 'Clipboard.getData') {
+              // The real platform returns null when the clipboard is empty.
+              return clipboardText == null ? null : {'text': clipboardText};
+            }
+            return null;
+          });
     });
 
     tearDown(() {
@@ -30,8 +30,9 @@ void main() {
     });
 
     test('clipboard_write copies text', () async {
-      final result =
-          await ClipboardTools.write.execute({'text': 'hello world'});
+      final result = await ClipboardTools.write.execute({
+        'text': 'hello world',
+      });
       expect(result['status'], 'copied');
       expect(result['characters'], 11);
       expect(clipboardText, 'hello world');
@@ -51,8 +52,10 @@ void main() {
     });
 
     test('all exposes read and write', () {
-      expect(ClipboardTools.all.map((t) => t.name),
-          ['clipboard_read', 'clipboard_write']);
+      expect(ClipboardTools.all.map((t) => t.name), [
+        'clipboard_read',
+        'clipboard_write',
+      ]);
     });
   });
 

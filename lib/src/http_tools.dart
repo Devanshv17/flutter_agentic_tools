@@ -76,60 +76,67 @@ class HttpTools {
   }
 
   GenesisTool get get => GenesisTool.define(
-        name: 'http_get',
-        description:
-            'Performs an HTTP GET request and returns the response body. '
-            'Call this to fetch data from a web API or page.',
-        params: {
-          'url': ToolParam.string(
-              description: 'Full URL including https://', required: true),
-        },
-        execute: (args) async {
-          final url = args['url'] as String? ?? '';
-          final blocked = _checkUrl(url);
-          if (blocked != null) return blocked;
-          try {
-            return await _guardedGet(Uri.parse(url));
-          } catch (e) {
-            return {'error': 'Request failed: $e'};
-          }
-        },
-      );
+    name: 'http_get',
+    description:
+        'Performs an HTTP GET request and returns the response body. '
+        'Call this to fetch data from a web API or page.',
+    params: {
+      'url': ToolParam.string(
+        description: 'Full URL including https://',
+        required: true,
+      ),
+    },
+    execute: (args) async {
+      final url = args['url'] as String? ?? '';
+      final blocked = _checkUrl(url);
+      if (blocked != null) return blocked;
+      try {
+        return await _guardedGet(Uri.parse(url));
+      } catch (e) {
+        return {'error': 'Request failed: $e'};
+      }
+    },
+  );
 
   GenesisTool get postJson => GenesisTool.define(
-        name: 'http_post_json',
-        description:
-            'Performs an HTTP POST with a JSON body and returns the response. '
-            'Call this to send data to a web API.',
-        params: {
-          'url': ToolParam.string(
-              description: 'Full URL including https://', required: true),
-          'body': ToolParam.string(
-              description: 'The JSON body to send, as a string',
-              required: true),
-        },
-        execute: (args) async {
-          final url = args['url'] as String? ?? '';
-          final blocked = _checkUrl(url);
-          if (blocked != null) return blocked;
-          final rawBody = args['body'] as String? ?? '{}';
-          try {
-            jsonDecode(rawBody); // validate early so the model gets feedback
-          } on FormatException {
-            return {'error': 'body is not valid JSON'};
-          }
-          try {
-            final response = await _client
-                .post(Uri.parse(url),
-                    headers: {'Content-Type': 'application/json'},
-                    body: rawBody)
-                .timeout(timeout);
-            return _respond(response);
-          } catch (e) {
-            return {'error': 'Request failed: $e'};
-          }
-        },
-      );
+    name: 'http_post_json',
+    description:
+        'Performs an HTTP POST with a JSON body and returns the response. '
+        'Call this to send data to a web API.',
+    params: {
+      'url': ToolParam.string(
+        description: 'Full URL including https://',
+        required: true,
+      ),
+      'body': ToolParam.string(
+        description: 'The JSON body to send, as a string',
+        required: true,
+      ),
+    },
+    execute: (args) async {
+      final url = args['url'] as String? ?? '';
+      final blocked = _checkUrl(url);
+      if (blocked != null) return blocked;
+      final rawBody = args['body'] as String? ?? '{}';
+      try {
+        jsonDecode(rawBody); // validate early so the model gets feedback
+      } on FormatException {
+        return {'error': 'body is not valid JSON'};
+      }
+      try {
+        final response = await _client
+            .post(
+              Uri.parse(url),
+              headers: {'Content-Type': 'application/json'},
+              body: rawBody,
+            )
+            .timeout(timeout);
+        return _respond(response);
+      } catch (e) {
+        return {'error': 'Request failed: $e'};
+      }
+    },
+  );
 
   List<GenesisTool> get all => [get, postJson];
 }

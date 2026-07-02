@@ -15,8 +15,10 @@ void main() {
   tearDown(() => tempDir.delete(recursive: true));
 
   test('write then read round-trips', () async {
-    final written = await tools.write
-        .execute({'path': 'notes/todo.txt', 'content': 'buy milk'});
+    final written = await tools.write.execute({
+      'path': 'notes/todo.txt',
+      'content': 'buy milk',
+    });
     expect(written['status'], 'written');
 
     final read = await tools.read.execute({'path': 'notes/todo.txt'});
@@ -25,8 +27,11 @@ void main() {
 
   test('append mode adds to the file', () async {
     await tools.write.execute({'path': 'log.txt', 'content': 'a'});
-    await tools.write
-        .execute({'path': 'log.txt', 'content': 'b', 'append': true});
+    await tools.write.execute({
+      'path': 'log.txt',
+      'content': 'b',
+      'append': true,
+    });
     final read = await tools.read.execute({'path': 'log.txt'});
     expect(read['content'], 'ab');
   });
@@ -60,8 +65,10 @@ void main() {
     });
 
     test('nested .. traversal', () async {
-      final result =
-          await tools.write.execute({'path': 'a/../../evil.txt', 'content': 'x'});
+      final result = await tools.write.execute({
+        'path': 'a/../../evil.txt',
+        'content': 'x',
+      });
       expect(result['error'], contains('escapes'));
     });
 
@@ -84,8 +91,10 @@ void main() {
 
       final read = await tools.read.execute({'path': 'sneaky.txt'});
       expect(read['error'], contains('escapes'));
-      final write = await tools.write
-          .execute({'path': 'sneaky.txt', 'content': 'overwrite'});
+      final write = await tools.write.execute({
+        'path': 'sneaky.txt',
+        'content': 'overwrite',
+      });
       expect(write['error'], contains('escapes'));
       expect(secret.readAsStringSync(), 'classified'); // untouched
     });
@@ -95,16 +104,20 @@ void main() {
       addTearDown(() => outside.delete(recursive: true));
       await Link('${tempDir.path}/portal').create(outside.path);
 
-      final result =
-          await tools.write.execute({'path': 'portal/evil.txt', 'content': 'x'});
+      final result = await tools.write.execute({
+        'path': 'portal/evil.txt',
+        'content': 'x',
+      });
       expect(result['error'], contains('escapes'));
     });
   });
 
   test('oversized write is refused', () async {
     final small = FileTools(tempDir.path, maxWriteChars: 5);
-    final result =
-        await small.write.execute({'path': 'big.txt', 'content': '123456'});
+    final result = await small.write.execute({
+      'path': 'big.txt',
+      'content': '123456',
+    });
     expect(result['error'], contains('exceeds'));
   });
 
